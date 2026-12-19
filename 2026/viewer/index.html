@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta author="Maks Verver">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sneeuwvlokversneller — Infi Advent Of Code 2026</title>
+    <link rel="stylesheet" type="text/css" href="viewer.css">
+    <script src="viewer.js" type="module"></script>
+  </head>
+  <body>
+    <div id="main-layout">
+      <div id="first-column">
+        <div id="svg-container"></div>
+      </div>
+      <div id="second-column">
+        <h1>Sneeuwvlokversneller</h1>
+        <p><a href="https://aoc.infi.nl/2026">Infi Advent of Code 2026</a> solution visualization</p>
+        <h4>Input data</h4>
+        <p>
+          <button id="restart-button">Restart</button>
+          <input type="file" id="file-input"></p>
+        </p>
+        <h4>Animation speed</h4>
+        <div class="animation-speed-buttons">
+        <label><input type="radio" name="animation-speed" value="1" checked> 1x</label>
+        <label><input type="radio" name="animation-speed" value="2"> 2x</label>
+        <label><input type="radio" name="animation-speed" value="5"> 5x</label>
+        <label><input type="radio" name="animation-speed" value="10"> 10x</label>
+        <label><input type="radio" name="animation-speed" value="20"> 20x</label>
+        <label><input type="radio" name="animation-speed" value="50"> 50x</label>
+        <label><input type="radio" name="animation-speed" value="100"> 100x</label>
+        </div>
+
+        <div id="solution-div" style="display:none">
+          <h4>Calculated solutions</h4>
+          <p>Cycle detected from run
+            <span id="solution-prev-run">W</span> to run
+            <span id="solution-next-run">X</span> with length
+            <span id="solution-cycle-length">Y</span> and energy
+            <span id="solution-cycle-energy">Q</span>!
+            <br>Calculated solutions:</p>
+          <table class="solved runs">
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Y pos</th>
+                <th>L spin</th>
+                <th>R spin</th>
+                <th>Energy</th>
+              </tr>
+            <tbody id="solved-runs"></tbody>
+          </table>
+        </div>
+
+        <h4>Run log</h4>
+        <table class="runs">
+          <thead>
+            <tr>
+              <th>Run</th>
+              <th>Y pos</th>
+              <th>L spin</th>
+              <th>R spin</th>
+              <th>Energy</th>
+              <th>Earlier Run</th>
+            </tr>
+          </thead>
+          <tbody id="run-log">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

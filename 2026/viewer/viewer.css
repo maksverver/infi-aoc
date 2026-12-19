@@ -1,0 +1,120 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    font: 10.5pt sans-serif;
+    line-height: 1.2;
+    color: #303030;
+    background: #ffffff;
+
+}
+
+#main-layout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    max-height: 100%;
+}
+
+a { color: #16d; text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:visited { color: #80d; }
+
+#first-column {
+}
+
+#second-column {
+    padding: 10px;
+}
+
+table.runs thead th {
+    min-width: 4em;
+    text-align: center;
+    border-bottom: 1px solid #888;
+}
+
+table.runs tbody td {
+    text-align: right;
+    background: #eee;
+    padding: 5px;
+}
+
+/* Highlight Run and Energy columns of the 11-th row (which is run 10, the answer for part 1) */
+table.runs tbody tr.solution td:nth-child(1),
+table.runs tbody tr.solution td:nth-child(5) {
+    background: #fc0;
+    font-weight: bold;
+}
+
+svg.drawing .grid .line {
+    stroke: #ccc;
+    stroke-width: 0.05;
+    stroke-linecap: round;
+}
+
+svg.drawing .grid .border.open {
+    stroke: #666;
+    stroke-width: .15;
+    stroke-linecap: butt;
+    stroke-dasharray: .25;
+    stroke-dashoffset: .375;
+    fill: none;
+}
+
+/*
+svg.drawing {
+    --mirror-color: #3af;
+    --spinner-color: #a0f;
+    --faded-out-color: #ddd;
+}
+*/
+
+svg.drawing .grid .border.closed {
+    stroke: #000;
+    stroke-width: .20;
+    stroke-linecap: round;
+    fill: none;
+}
+
+svg.drawing .obstacles .mirror {
+    /*stroke: var(--mirror-color);*/
+    stroke-width: .10;
+    stroke-linecap: square;
+}
+
+svg.drawing .obstacles .spinner {
+    /*stroke: var(--spinner-color);*/
+    stroke-width: .10;
+    stroke-linecap: square;
+}
+
+svg.drawing .lightbeam circle {
+    stroke: none;
+    fill: #ff0066;
+}
+
+svg.drawing .lightbeam .stroke-1 {
+    fill: none;
+    stroke: #ff7fb2;;
+    stroke-width: .10;
+    stroke-linecap: round;
+}
+
+svg.drawing .lightbeam .stroke-2 {
+    fill: none;
+    stroke: #ff4a92;
+    stroke-width: .10;
+    stroke-linecap: round;
+}
+
+svg.drawing .lightbeam .stroke-3 {
+    fill: none;
+    stroke: #ff0066;
+    stroke-width: .10;
+    stroke-linecap: round;
+}
+
+svg.drawing .lightbeam .stroke-4 {
+    fill: none;
+    stroke: #ff0066;
+    stroke-width: .3;
+    stroke-linecap: round;
+}
