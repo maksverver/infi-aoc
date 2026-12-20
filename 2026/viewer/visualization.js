@@ -317,11 +317,18 @@ export class Visualization {
         this.obstacleAnimations = [];
     }
 
+    getCurrentTimeMillis() {
+        return this.svgElem.getCurrentTime() * 1000;
+    }
+
+    setCurrentTimeMillis(t) {
+        this.svgElem.setCurrentTime(t / 1000);
+    }
+
     renderLight(lightPath) {
         this.obstacleAnimations.forEach(elem => elem.remove());
         this.obstacleAnimations = animateObstacles(this.obstacles, lightPath.animationCues);
         this.lightbeamElem.replaceChildren();
         renderLightBeam(this.lightbeamElem, lightPath);
-        this.svgElem.setCurrentTime(0);
     }
 }

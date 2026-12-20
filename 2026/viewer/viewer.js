@@ -16,6 +16,7 @@ class Viewer {
         this.solutionDiv = document.getElementById('solution-div');
         this.solvedRunsElem = document.getElementById('solved-runs');
         this.animationSpeed = 1;
+        this.animationLength = 0;
         this.timeOut = 0;
         this.grid = null;
         this.solved = false;
@@ -110,14 +111,30 @@ class Viewer {
         this.timeOut = callback == null ? 0 : setTimeout(callback, millis);
     }
 
-    _animateNextRun() {
+    // (Re)starts the animation based on the last state.
+    //
+    // `startPos` is a number between 0 and 1 that indicates where to start
+    // animating (e.g. startPos=0.9 would show only the last 10% of the
+    // animation). By default, it preserves the current position.
+    _animateNextRun(startPos=undefined) {
+        if (startPos == null) {
+            startPos = this.animationLength > 0 ?
+                this.visualization.getCurrentTimeMillis() / this.animationLength : 0;
+        }
+        if (startPos < 0) startPos = 0;
+        if (startPos > 1) startPos = 1;
+
         const {finishState, turnsByStep} = traceLight(this.grid, this.lastState);
         const lightPath = calculateLightPath(this.grid, this.lastState, turnsByStep, this.animationSpeed);
+
         this.visualization.renderLight(lightPath);
+        this.visualization.setCurrentTimeMillis(lightPath.endTime * startPos);
+
+        this.animationLength = lightPath.endTime;
         this._replaceTimeout(() => {
             this._addRun(finishState);
-            this._animateNextRun();
-        }, lightPath.endTime);
+            this._animateNextRun(0);
+        }, lightPath.endTime * (1 - startPos));
     }
 
     restartVisualization() {
@@ -127,7 +144,7 @@ class Viewer {
         this.visualization.setGrid(this.grid);
         this._resetRuns();
         this._addRun(initialState);
-        this._animateNextRun();
+        this._animateNextRun(0);
     }
 };
 
