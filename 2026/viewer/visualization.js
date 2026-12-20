@@ -62,31 +62,23 @@ function renderGrid(parent, w, h) {
     createSvgPolyline([[w+0.1, -0.1], [-0.1, -0.1], [-0.1, h+0.1], [w+0.1, h+0.1]], {parent, class: 'border closed'});
 }
 
-function renderObstacles(svg, grid, animationCues) {
+function renderObstacles(svg, grid) {
+    const obstacles = new Map();
     for (let r = 0; r < grid.height; ++r) {
         for (let c = 0; c < grid.width; ++c) {
-            const cues = animationCues.get(encodePoint(grid, c, r));
-
             function createObstacle(className, stroke) {
-                const g = createSvgElement('g', {
+                // Put the transform on a separate outer <g> element so we can
+                // rotate the spinner with animateTransform on the inner <g>.
+                const outerG = createSvgElement('g', {
                     parent: svg,
-                    class: className,
                     transform: `translate(${c + 0.5} ${r + 0.5})`,
+                });
+                const innerG = createSvgElement('g', {
+                    parent: outerG,
+                    class: className,
                     stroke,
                 });
-                if (cues?.fadeOut != null) {
-                    // `begin` doesn't work correctly in Chrome for some reason??
-                    const {begin, end} = cues.fadeOut;
-                    createSvgElement('animate', {
-                        parent: g,
-                        attributeName: 'stroke',
-                        keyTimes: `0;${begin/end};1`,
-                        values: `${stroke};${stroke};${fadedOutColor}`,
-                        dur: `${end}ms`,
-                        fill: 'freeze',
-                    });
-                }
-                return g;
+                return innerG;
             }
 
             let g = null;
@@ -101,29 +93,58 @@ function renderObstacles(svg, grid, animationCues) {
                     break;
                 case '+':
                     g = createObstacle('spinner', spinnerColor);
-                    // Bit of a hack: make the spinner rotate before diverting
-                    // the particle (actually it is the particle that has spin,
-                    // but that is harder to visualize.)
-                    if (cues?.spin != null) {
-                        const {where, begin, end} = cues.spin;
-                        g = createSvgElement('g', {parent:g});
-                        createSvgElement('animateTransform', {
-                            parent: g,
-                            attributeName: 'transform',
-                            type: 'rotate',
-                            keyTimes: `0;${begin/end};1`,
-                            values: `0;0;${where == 'left' ? 90 : where === 'right' ? -90 : 0}`,
-                            dur: `${end}ms`,
-                            fill: 'freeze',
-                            repeatCount: 1,
-                        });
-                    }
                     createSvgLine(0, -0.2, 0, 0.2, {parent: g});
                     createSvgLine(-0.2, 0, 0.2, 0, {parent: g});
                     break;
             }
+            if (g != null) {
+                obstacles.set(encodePoint(grid, c, r), g);
+            }
         }
     }
+    return obstacles;
+}
+
+function animateObstacles(obstacles, animationCues) {
+    const animations = [];
+    for (const [point, cues] of animationCues) {
+        const g = obstacles.get(point);
+        if (g == null) {
+            console.warn('Missing obstacle to animate! Point:', point);
+            continue;
+        }
+        if (cues.fadeOut != null) {
+            // The `begin` attribute doesn't work correctly in Chrome for some
+            // reason? So I use keyTimes instead.
+            const {begin, end} = cues.fadeOut;
+            const stroke = g.getAttribute('stroke');
+            animations.push(createSvgElement('animate', {
+                parent: g,
+                attributeName: 'stroke',
+                keyTimes: `0;${begin/end};1`,
+                values: `${stroke};${stroke};${fadedOutColor}`,
+                dur: `${end}ms`,
+                fill: 'freeze',
+            }));
+        }
+        if (cues.spin != null) {
+            // Bit of a hack: make the spinner rotate before diverting the
+            // particle (actually it is the particle that has spin, but that is
+            // harder to visualize.
+            const {where, begin, end} = cues.spin;
+            animations.push(createSvgElement('animateTransform', {
+                parent: g,
+                attributeName: 'transform',
+                type: 'rotate',
+                keyTimes: `0;${begin/end};1`,
+                values: `0;0;${where == 'left' ? 90 : where === 'right' ? -90 : 0}`,
+                dur: `${end}ms`,
+                fill: 'freeze',
+                repeatCount: 1,
+            }));
+        }
+    }
+    return animations;
 }
 
 // Length of a 90 degrees circle arc. This should be Math.PI/2 but is
@@ -158,6 +179,7 @@ export function calculateLightPath(grid, startState, turnsByStep, animationSpeed
         return animationCues.get(key);
     }
     function fadeOut(dist) {
+        if (grid.rows[y][x] === '.') return;
         const cues = getCues();
         if (cues.fadeOut != null) return;  // keep only first
         const begin = dist * lightDelay;
@@ -291,12 +313,14 @@ export class Visualization {
         this.obstaclesElem = createSvgElement('g', {parent: rootElem, class: 'obstacles'});
         this.lightbeamElem = createSvgElement('g', {parent: rootElem, class: 'lightbeam'});
         renderGrid(this.gridElem, grid.width, grid.height);
+        this.obstacles = renderObstacles(this.obstaclesElem, grid);
+        this.obstacleAnimations = [];
     }
 
     renderLight(lightPath) {
-        this.obstaclesElem.replaceChildren();
+        this.obstacleAnimations.forEach(elem => elem.remove());
+        this.obstacleAnimations = animateObstacles(this.obstacles, lightPath.animationCues);
         this.lightbeamElem.replaceChildren();
-        renderObstacles(this.obstaclesElem, this.grid, lightPath.animationCues);
         renderLightBeam(this.lightbeamElem, lightPath);
         this.svgElem.setCurrentTime(0);
     }
